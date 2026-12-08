@@ -16,27 +16,37 @@ Both support `insert`, `read` (with proof), `read_range` (with proof), `update`,
 
 You need **Python 3.10 or newer**. No external packages are required.
 
+Tested on: MacBook Air (Apple M5, 16 GB RAM), macOS 26.5.1, Python 3.15.2.
+
 ```bash
 cd authtree
-python -m venv venv
-# Windows:      venv\Scripts\activate
+python3 -m venv venv
 # Mac / Linux:  source venv/bin/activate
+# Windows:      venv\Scripts\activate
 pip install -r requirements.txt     # optional: only installs pytest
 ```
 
+On macOS and Linux the command is `python3`; on Windows it is `python` (or `py`).
+
 ## 2. Commands
 
-| What | Command |
+Run these from inside the `authtree` folder (the one that contains `benchmark.py`).
+
+| What | Command (macOS / Linux) |
 |---|---|
-| **Toy example with 16 keys** (both trees, prints the tree) | `python toy_example.py` |
-| Demo of all operations, proofs and attacks | `python demo.py` |
-| Run all tests (built-in unittest) | `python -m unittest discover -s tests -t . -v` |
-| Run all tests (pytest, if installed) | `python -m pytest -v` |
-| Benchmark (default: 10,000 records) | `python benchmark.py` |
-| Quick benchmark (a few seconds) | `python benchmark.py --quick` |
-| Custom benchmark | `python benchmark.py --n 50000 --fanout 32 --fks 2,4,8 --ops 2000` |
+| **Toy example with 16 keys** (both trees, prints the tree) | `python3 toy_example.py` |
+| Demo of all operations, proofs and attacks | `python3 demo.py` |
+| Run all tests (built-in unittest) | `python3 -m unittest discover -s tests -t . -v` |
+| Run all tests (pytest, if installed) | `python3 -m pytest -v` |
+| Benchmark (default: 10,000 records) | `python3 benchmark.py` |
+| Quick benchmark (a few seconds) | `python3 benchmark.py --quick` |
+| Custom benchmark | `python3 benchmark.py --n 50000 --fanout 32 --fks 2,4,8 --ops 2000` |
+
+On Windows, replace `python3` with `python`.
 
 The benchmark prints tables and writes `results.csv` and `results_range.csv`.
+
+`RESULTS.md` contains the system configuration, the benchmark tables, the comparison of the two trees, the full toy-example output and the remaining limitations.
 
 ## 3. Project layout
 
@@ -50,7 +60,9 @@ authtree/
 │   ├── bplustree.py    shared B+-tree: search, insert + splits, update, batch update, proofs
 │   ├── mbtree.py       MB-tree node hashing + MB verifier
 │   └── embtree.py      EMB-tree / EMB(-)-tree node hashing + EMB verifier
-├── tests/test_authtree.py
+├── tests/
+│   ├── __init__.py
+│   └── test_authtree.py
 ├── toy_example.py      16-key toy example
 ├── demo.py
 ├── benchmark.py
@@ -128,7 +140,7 @@ A **point read** opens one record. A **range read** opens all records in `[low, 
 
 ## 6. Toy example (16 keys)
 
-`python toy_example.py` inserts the keys 1..16 (shuffled, fixed seed) into an MB-tree with fanout 4 and an EMB-tree with `fe = 4, fk = 2`. It then:
+`python3 toy_example.py` inserts the keys 1..16 (shuffled, fixed seed) into an MB-tree with fanout 4 and an EMB-tree with `fe = 4, fk = 2`. It then:
 
 1. prints the tree (keys, separators, short node digests, and for the EMB-tree the embedded levels),
 2. reads all 16 keys with proofs and verifies them,
@@ -171,8 +183,7 @@ Tests use small fanouts (4, 8, 9) on purpose so that the trees are tall and spli
 
 `tests/test_authtree.py` contains 24 tests (several run on 4 tree configurations each):
 
-- **Toy example (16 keys):** keys 1..16 inserted in a shuffled order into an MB-tree (fanout 4) and an EMB-tree (fe=4, fk=2), giving height 3. Every point read (present and absent), all 171 ranges `[low, high]` with `0 <= low <= high <= 17`, and an update of every key are verified, and both trees must agree. The same example is printed step by step by `python toy_example.py`.
-
+- **Toy example (16 keys):** keys 1..16 inserted in a shuffled order into an MB-tree (fanout 4) and an EMB-tree (fe=4, fk=2), giving height 3. Every point read (present and absent), all 171 ranges `[low, high]` with `0 <= low <= high <= 17`, and an update of every key are verified, and both trees must agree. The same example is printed step by step by `python3 toy_example.py`.
 - **Merkle module:** range proofs rebuild the root for every `(a, b, n, k)`; path and batch updates equal a full rebuild.
 - **Correctness:** random inserts and updates compared with a Python `dict`; B+-tree invariants (sorted, balanced, not over-full); every stored hash equals a full recomputation; trees of height 3 or more.
 - **Proofs accepted:** point reads (present and absent keys), range reads (inside, outside, edges, whole range), empty tree, single record, string keys.
@@ -182,4 +193,4 @@ Tests use small fanouts (4, 8, 9) on purpose so that the trees are tall and spli
 
 ## 10. Limitations
 
-See `RESULTS.md` for the full list. In short: memory only (no I/O costs), no deletes, no root signature, timings depend on the machine and Python version.
+See `RESULTS.md`, Section 6, for the full list. In short: memory only (no I/O costs), no deletes, no root signature, timings depend on the machine and Python version.
